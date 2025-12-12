@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
+import { combineReducers } from 'redux'
 import {
     FLUSH,
     PAUSE,
@@ -13,19 +14,25 @@ import { baseApi } from './api/baseApi'
 import authReducer from './features/auth/authSlice'
 import counterReducer from './features/Theme/counterSlice'
 import themeReducer from './features/Theme/themeSlice'
+import siteSettingsReducer from './features/SiteSettings/siteSettingsSlice'
+
 const persistConfig = {
     key: 'auth',
     storage,
 }
 
 const persistedReducer = persistReducer(persistConfig, authReducer)
+
+const rootReducer = combineReducers({
+    [baseApi.reducerPath]: baseApi.reducer,
+    counter: counterReducer,
+    auth: persistedReducer,
+    theme: themeReducer,
+    siteSettings: siteSettingsReducer,
+});
+
 export const store = configureStore({
-    reducer: {
-        [baseApi.reducerPath]: baseApi.reducer,
-        counter: counterReducer,
-        auth: persistedReducer,
-        theme: themeReducer,
-    },
+    reducer: rootReducer,
     middleware: (getDefaultMiddlewares) =>
         getDefaultMiddlewares({
             serializableCheck: {
